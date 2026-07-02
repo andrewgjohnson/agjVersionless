@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm run qunit
+
+      - name: Regenerate compiled assets
+        run: npm run build
+
+      - name: Check compiled assets are up to date
+        run: |
+          if [ -n "$(git status --porcelain distribution/jquery.agjVersionless.js distribution/jquery.agjVersionless.min.js)" ]; then
+            echo "::error::Compiled assets are out of date. Run 'npm run build' locally and commit the updated files before merging."
+            git diff distribution/jquery.agjVersionless.js distribution/jquery.agjVersionless.min.js
+            exit 1
+          fi
