@@ -1,0 +1,36 @@
+name: Coveralls.io
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # Allow manual triggering
+
+jobs:
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build distribution assets
+        run: npm run build
+
+      - name: Run coverage
+        run: npm run coverage
+
+      - name: Upload to Coveralls.io
+        uses: coverallsapp/github-action@v2
+        with:
+          file: coverage/lcov.info

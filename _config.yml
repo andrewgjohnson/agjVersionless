@@ -1,0 +1,56 @@
+plugins:
+  - jekyll-redirect-from
+  - jekyll-remote-theme
+
+remote_theme:         andrewgjohnson/open-source-documentation-jekyll-theme
+title:                agjVersionless
+name:                 agjVersionless
+description:          agjVersionless is a plugin for the jQuery JavaScript library to handle differences between jQuery versions.
+author:               Andrew G. Johnson
+author_email:         andrew@andrewgjohnson.com
+email:                andrew@andrewgjohnson.com
+favicon:              https://github.githubassets.com/favicon.ico
+url:                  https://agjVersionless.agjjQuery.org
+menu_url:             /menu/
+footer_text:          agjjQuery.org
+footer_url:           https://agjjQuery.org
+includes_dir:         .
+copyright_year_start: 2026
+syntax_highlighting:  true
+cover_image:          forest
+custom_head:          <script>if (location.pathname == "/documentation" || location.pathname.indexOf("/documentation/") === 0) window.location.href = "/";</script><script type="text/javascript" src="//code.jquery.com/jquery-4.0.0.min.js"></script><script type="text/javascript" src="/distribution/jquery.agjVersionless.min.js"></script>
+social_links:
+  - platform: twitter
+    url:      https://twitter.com/agjjQuery
+    label:    agjVersionless on Twitter
+  - platform: github
+    url:      https://github.com/andrewgjohnson/agjVersionless
+    label:    agjVersionless on GitHub
+  - platform: npm
+    url:      https://www.npmjs.com/package/@agjjquery/agjversionless
+    label:    agjVersionless on npm
+  - platform: patreon
+    url:      https://www.patreon.com/agjopensource
+    label:    agjVersionless on Patreon
+  - platform: x
+    url:      https://x.com/agjjQuery
+    label:    agjVersionless on 𝕏
+exclude:              [
+                       .github,
+                       .github/*.md,
+                       .github/*.yml,
+                       .github/CODEOWNERS,
+                       .github/ISSUE_TEMPLATE,
+                       .github/ISSUE_TEMPLATE/*.yml,
+                       CHANGELOG.md,
+                       CNAME,
+                       documentation/README.md,
+                       eslint.config.mjs,
+                       gulpfile.js,
+                       LICENSE,
+                       node_modules,
+                       nyc.config.js,
+                       package.json,
+                       package-lock.json,
+                       README.md
+                      ]

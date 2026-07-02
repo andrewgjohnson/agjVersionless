@@ -1,0 +1,61 @@
+{
+  "name": "@agjjquery/agjversionless",
+  "author": "Andrew G. Johnson <andrew@andrewgjohnson.com>",
+  "homepage": "https://agjVersionless.agjjQuery.org/",
+  "description": "agjVersionless is a plugin for the jQuery JavaScript library to handle differences between jQuery versions",
+  "license": "MIT",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewgjohnson/agjVersionless.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andrewgjohnson/agjVersionless/issues"
+  },
+  "main": "distribution/jquery.agjVersionless.min.js",
+  "files": [
+    "distribution",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "prettier": "@agjjquery/coding-style/prettier",
+  "devDependencies": {
+    "@agjjquery/coding-style": "^1.0.0",
+    "@babel/core": "^7.0.0",
+    "@babel/preset-env": "^7.0.0",
+    "@types/jquery": "^3.5.34",
+    "eslint": "^9.3.0",
+    "gulp": "^5.0.0",
+    "gulp-babel": "^8.0.0",
+    "gulp-concat": "^2.6.1",
+    "gulp-uglify": "^3.0.2",
+    "jquery": "^4.0.0",
+    "jsdom": "^24.1.0",
+    "nyc": "^18.0.0",
+    "prettier": "^3.8.4",
+    "qunit": "^2.26.0",
+    "through2": "^4.0.2",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "javascript",
+    "jquery",
+    "agjversionless",
+    "agjjquery",
+    "jquery-plugin",
+    "ecosystem:jquery"
+  ],
+  "scripts": {
+    "lint": "eslint source/jquery.agjVersionless.ts eslint.config.mjs gulpfile.js nyc.config.js tests/*.js",
+    "lint:fix": "eslint source/jquery.agjVersionless.ts eslint.config.mjs gulpfile.js nyc.config.js tests/*.js --fix",
+    "compile": "tsc",
+    "build": "npm run compile && npx gulp",
+    "qunit": "qunit tests/cli.js",
+    "test": "npm run lint && npm run qunit",
+    "coverage": "nyc --reporter=text --reporter=lcovonly qunit tests/cli.js"
+  }
+}

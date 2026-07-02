@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--/**
+ * Copyright (c) 2026 Andrew G. Johnson <andrew@andrewgjohnson.com>
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the “Software”), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ * @file The in-browser runner for the agjVersionless plugin test suite.
+ * @copyright 2026 Andrew G. Johnson <andrew@andrewgjohnson.com>
+ * @license MIT
+ * @see {@link https://github.com/andrewgjohnson/agjVersionless GitHub Repository}
+ * @see {@link https://agjVersionless.agjjQuery.org/ Online Documentation}
+ * @author Andrew G. Johnson <andrew@andrewgjohnson.com>
+ * @version 1.0.0
+ */-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>agjVersionless QUnit Test Suite</title>
+    <link rel="canonical" href="https://agjVersionless.agjjQuery.org/tests/index.html" />
+    <link rel="shortcut icon" href="https://github.githubassets.com/favicon.ico" />
+    <link rel="icon" href="https://github.githubassets.com/favicon.ico" />
+    <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.26.0.css" />
+    <script type="text/javascript" src="https://code.jquery.com/qunit/qunit-2.26.0.js"></script>
+  </head>
+  <body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture"></div>
+    <script type="text/javascript">
+      QUnit.config.autostart = false;
+
+      (function() {
+        // Define the URLs of the various supported versions of jQuery
+        var jQueryUrls = {
+          'default': 'https://code.jquery.com/jquery-4.0.0.min.js',
+          '1.12.4':  'https://code.jquery.com/jquery-1.12.4.min.js',
+          '2.2.4':   'https://code.jquery.com/jquery-2.2.4.min.js',
+          '3.7.1':   'https://code.jquery.com/jquery-3.7.1.min.js',
+          '4.0.0':   'https://code.jquery.com/jquery-4.0.0.min.js'
+        };
+
+        // Define the user-controlled options for the QUnit in-browser experience
+        QUnit.config.urlConfig.push({
+          id:      'minified',
+          label:   'Use minified',
+          tooltip: 'Whether or not to use the plugin’s minified Javascript'
+        });
+
+        QUnit.config.urlConfig.push({
+          id:      'jquery',
+          label:   'jQuery version',
+          tooltip: 'Which version of jQuery to test with',
+          value:   (function() {
+            // Generate an array of jQuery versions based on the previously defined jQueryUrls object
+            var versions = [];
+            for (var version in jQueryUrls) {
+              if (Object.prototype.hasOwnProperty.call(jQueryUrls, version) && version !== 'default') {
+                versions.push(version);
+              }
+            }
+            return versions;
+          })()
+        });
+
+        // Function to dynamically load Javascript
+        var loadScript = function(src, callback) {
+          var script = document.createElement('script');
+          script.src = src;
+          script.onload = callback;
+          document.head.appendChild(script);
+        };
+
+        // Load the selected jQuery version first
+        var jQueryUrl = jQueryUrls[QUnit.urlParams.jquery || 'default'];
+        loadScript(jQueryUrl, function() {
+          // Load the agjVersionless plugin after jQuery
+          var pluginUrl;
+          if (QUnit.urlParams.minified === 'true') {
+            pluginUrl = '../distribution/jquery.agjVersionless.min.js';
+          } else {
+            pluginUrl = '../distribution/jquery.agjVersionless.js';
+          }
+          loadScript(pluginUrl, function() {
+            // Load the QUnit test suite after agjVersionless
+            loadScript('qunit.js', function() {
+              // Start the QUnit test suite once all the other scripts have loaded
+              QUnit.start();
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
