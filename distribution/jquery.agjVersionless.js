@@ -25,7 +25,7 @@
  * @see {@link https://github.com/andrewgjohnson/agjVersionless GitHub Repository}
  * @see {@link https://agjVersionless.agjjQuery.org/ Online Documentation}
  * @author Andrew G. Johnson <andrew@andrewgjohnson.com>
- * @version 1.0.0
+ * @version 1.1.0
  */
 /// <reference types="jquery" />
 /**
@@ -39,7 +39,10 @@
   var jQueryMajorVersion = parseInt($.fn.jquery.split('.')[0], 10);
   /**
    * The versionlessBind() function will bind an event handler to an element
-   * regardless of jQuery version.
+   * regardless of jQuery version. Its public type surface is defined by the
+   * overloaded JQuery/JQueryStatic interfaces above; internally it accepts the
+   * arguments loosely (as `unknown`) and asserts them to the concrete handler
+   * type jQuery expects.
    * @param element - The element to bind the event handler to.
    * @param event - The event to bind the event handler to.
    * @param data - Optional data to pass to the event handler or the event
@@ -54,27 +57,18 @@
       fn = data;
       data = undefined;
     }
-    /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-    switch (jQueryMajorVersion) {
-      /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-      case 1:
-        if (data === undefined) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.bind(event, fn);
-        } else {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.bind(event, data, fn);
-        }
-      case 2:
-      case 3:
-      default:
-        if (data === undefined) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.on(event, fn);
-        } else {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.on(event, data, fn);
-        }
+    if (jQueryMajorVersion === 1) {
+      if (data === undefined) {
+        return element.bind(event, fn);
+      } else {
+        return element.bind(event, data, fn);
+      }
+    } else {
+      if (data === undefined) {
+        return element.on(event, fn);
+      } else {
+        return element.on(event, data, fn);
+      }
     }
   };
   /**
@@ -85,15 +79,10 @@
    * @returns Returns the element to allow for chaining.
    */
   var versionlessUnbind = function versionlessUnbind(element, event) {
-    /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-    switch (jQueryMajorVersion) {
-      /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-      case 1:
-        return element.unbind(event);
-      case 2:
-      case 3:
-      default:
-        return element.off(event);
+    if (jQueryMajorVersion === 1) {
+      return element.unbind(event);
+    } else {
+      return element.off(event);
     }
   };
   /**

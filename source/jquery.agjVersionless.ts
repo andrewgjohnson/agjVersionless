@@ -23,42 +23,62 @@
  * @see {@link https://github.com/andrewgjohnson/agjVersionless GitHub Repository}
  * @see {@link https://agjVersionless.agjjQuery.org/ Online Documentation}
  * @author Andrew G. Johnson <andrew@andrewgjohnson.com>
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 /// <reference types="jquery" />
 
 interface JQueryStatic {
   agjVersionless: {
-    bind(
-      element: JQuery,
+    // no event data: the third argument is the handler
+    bind<TElement extends Node | Window = HTMLElement>(
+      element: JQuery<TElement>,
       event: string,
-      data: JQuery.EventHandler<HTMLElement> | JQuery.PlainObject | undefined,
-      fn?: JQuery.EventHandler<HTMLElement>,
+      fn: JQuery.EventHandler<TElement>,
     ): JQuery;
-    unbind(element: JQuery, event: string): JQuery;
-    on(
-      element: JQuery,
+    // with event data: the handler’s `event.data` is typed as TData
+    bind<TElement extends Node | Window, TData>(
+      element: JQuery<TElement>,
       event: string,
-      data: JQuery.EventHandler<HTMLElement> | JQuery.PlainObject | undefined,
-      fn?: JQuery.EventHandler<HTMLElement>,
+      data: TData,
+      fn: JQuery.EventHandler<TElement, TData>,
     ): JQuery;
-    off(element: JQuery, event: string): JQuery;
+    unbind(element: JQuery<Node | Window>, event: string): JQuery;
+    // no event data: the third argument is the handler
+    on<TElement extends Node | Window = HTMLElement>(
+      element: JQuery<TElement>,
+      event: string,
+      fn: JQuery.EventHandler<TElement>,
+    ): JQuery;
+    // with event data: the handler’s `event.data` is typed as TData
+    on<TElement extends Node | Window, TData>(
+      element: JQuery<TElement>,
+      event: string,
+      data: TData,
+      fn: JQuery.EventHandler<TElement, TData>,
+    ): JQuery;
+    off(element: JQuery<Node | Window>, event: string): JQuery;
   };
 }
 
-interface JQuery {
+interface JQuery<TElement = HTMLElement> {
   agjVersionless: {
-    bind(
+    // no event data: the second argument is the handler
+    bind(event: string, fn: JQuery.EventHandler<TElement>): JQuery;
+    // with event data: the handler’s `event.data` is typed as TData
+    bind<TData>(
       event: string,
-      data: JQuery.EventHandler<HTMLElement> | JQuery.PlainObject | undefined,
-      fn?: JQuery.EventHandler<HTMLElement>,
+      data: TData,
+      fn: JQuery.EventHandler<TElement, TData>,
     ): JQuery;
     unbind(event: string): JQuery;
-    on(
+    // no event data: the second argument is the handler
+    on(event: string, fn: JQuery.EventHandler<TElement>): JQuery;
+    // with event data: the handler’s `event.data` is typed as TData
+    on<TData>(
       event: string,
-      data: JQuery.EventHandler<HTMLElement> | JQuery.PlainObject | undefined,
-      fn?: JQuery.EventHandler<HTMLElement>,
+      data: TData,
+      fn: JQuery.EventHandler<TElement, TData>,
     ): JQuery;
     off(event: string): JQuery;
   };
@@ -74,9 +94,22 @@ interface JQuery {
 
   const jQueryMajorVersion: number = parseInt($.fn.jquery.split('.')[0], 10);
 
+  // jQuery’s .bind()/.on() overloads expect a TypeEventHandler; kept local to the
+  // IIFE so it is not emitted into the shipped declaration file.
+  type Handler<TData> = JQuery.TypeEventHandler<
+    HTMLElement,
+    TData,
+    HTMLElement,
+    HTMLElement,
+    string
+  >;
+
   /**
    * The versionlessBind() function will bind an event handler to an element
-   * regardless of jQuery version.
+   * regardless of jQuery version. Its public type surface is defined by the
+   * overloaded JQuery/JQueryStatic interfaces above; internally it accepts the
+   * arguments loosely (as `unknown`) and asserts them to the concrete handler
+   * type jQuery expects.
    * @param element - The element to bind the event handler to.
    * @param event - The event to bind the event handler to.
    * @param data - Optional data to pass to the event handler or the event
@@ -87,38 +120,36 @@ interface JQuery {
   const versionlessBind = (
     element: JQuery,
     event: string,
-    data: JQuery.EventHandler<HTMLElement> | JQuery.PlainObject | undefined,
-    fn?: JQuery.EventHandler<HTMLElement>,
+    data?: unknown,
+    fn?: unknown,
   ): JQuery => {
     // the data field is optional so this will handle calls to
     // versionlessBind(element, event, fn)
     if (typeof data === 'function' && typeof fn === 'undefined') {
-      fn = data as JQuery.EventHandler<HTMLElement>;
+      fn = data;
       data = undefined;
     }
 
-    /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-    switch (jQueryMajorVersion) {
-      /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-      case 1:
-        if (data === undefined) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.bind(event, fn as any);
-        } else {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.bind(event, data, fn as any);
-        }
-
-      case 2:
-      case 3:
-      default:
-        if (data === undefined) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.on(event, fn as any);
-        } else {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return element.on(event, data as JQuery.PlainObject, fn as any);
-        }
+    if (jQueryMajorVersion === 1) {
+      if (data === undefined) {
+        return element.bind(event, fn as Handler<undefined>);
+      } else {
+        return element.bind(
+          event,
+          data as JQuery.PlainObject,
+          fn as Handler<JQuery.PlainObject>,
+        );
+      }
+    } else {
+      if (data === undefined) {
+        return element.on(event, fn as Handler<undefined>);
+      } else {
+        return element.on(
+          event,
+          data as JQuery.PlainObject,
+          fn as Handler<JQuery.PlainObject>,
+        );
+      }
     }
   };
 
@@ -130,16 +161,10 @@ interface JQuery {
    * @returns Returns the element to allow for chaining.
    */
   const versionlessUnbind = (element: JQuery, event: string): JQuery => {
-    /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-    switch (jQueryMajorVersion) {
-      /* istanbul ignore next -- older jQuery versions aren’t available to test via command line */
-      case 1:
-        return element.unbind(event);
-
-      case 2:
-      case 3:
-      default:
-        return element.off(event);
+    if (jQueryMajorVersion === 1) {
+      return element.unbind(event);
+    } else {
+      return element.off(event);
     }
   };
 
