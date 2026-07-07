@@ -2,9 +2,9 @@
   "name": "@agjjquery/agjversionless",
   "author": "Andrew G. Johnson <andrew@andrewgjohnson.com>",
   "homepage": "https://agjVersionless.agjjQuery.org/",
-  "description": "agjVersionless is a plugin for the jQuery JavaScript library to handle differences between jQuery versions",
+  "description": "agjVersionless is a plugin for the jQuery JavaScript library to handle functionality regardless of jQuery version. Works with jQuery 1, 2, 3 and 4.",
   "license": "MIT",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/andrewgjohnson/agjVersionless.git"
@@ -13,6 +13,7 @@
     "url": "https://github.com/andrewgjohnson/agjVersionless/issues"
   },
   "main": "distribution/jquery.agjVersionless.min.js",
+  "types": "distribution/jquery.agjVersionless.d.ts",
   "files": [
     "distribution",
     "README.md",
@@ -23,22 +24,34 @@
     "access": "public"
   },
   "prettier": "@agjjquery/coding-style/prettier",
+  "peerDependencies": {
+    "jquery": ">=1.0.0",
+    "@types/jquery": ">=3.3.23"
+  },
+  "peerDependenciesMeta": {
+    "@types/jquery": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@agjjquery/coding-style": "^1.0.0",
     "@babel/core": "^7.0.0",
     "@babel/preset-env": "^7.0.0",
     "@types/jquery": "^3.5.34",
+    "cross-env": "^7.0.3",
     "eslint": "^9.3.0",
     "gulp": "^5.0.0",
     "gulp-babel": "^8.0.0",
     "gulp-concat": "^2.6.1",
     "gulp-uglify": "^3.0.2",
     "jquery": "^4.0.0",
+    "jquery1": "npm:jquery@^1.12.4",
+    "jquery2": "npm:jquery@^2.2.4",
+    "jquery3": "npm:jquery@^3.7.1",
     "jsdom": "^24.1.0",
     "nyc": "^18.0.0",
     "prettier": "^3.8.4",
     "qunit": "^2.26.0",
-    "through2": "^4.0.2",
     "typescript": "^5.0.0"
   },
   "keywords": [
@@ -50,12 +63,13 @@
     "ecosystem:jquery"
   ],
   "scripts": {
-    "lint": "eslint source/jquery.agjVersionless.ts eslint.config.mjs gulpfile.js nyc.config.js tests/*.js",
-    "lint:fix": "eslint source/jquery.agjVersionless.ts eslint.config.mjs gulpfile.js nyc.config.js tests/*.js --fix",
+    "lint": "eslint eslint.config.mjs examples/*.js gulpfile.js nyc.config.js source/*.ts tests/*.js",
+    "lint:fix": "eslint eslint.config.mjs examples/*.js gulpfile.js nyc.config.js source/*.ts tests/*.js --fix",
     "compile": "tsc",
     "build": "npm run compile && npx gulp",
     "qunit": "qunit tests/cli.js",
-    "test": "npm run lint && npm run qunit",
-    "coverage": "nyc --reporter=text --reporter=lcovonly qunit tests/cli.js"
+    "qunit:all": "cross-env JQUERY_PACKAGE=jquery1 qunit tests/cli.js && cross-env JQUERY_PACKAGE=jquery2 qunit tests/cli.js && cross-env JQUERY_PACKAGE=jquery3 qunit tests/cli.js && cross-env JQUERY_PACKAGE=jquery qunit tests/cli.js",
+    "test": "npm run lint && npm run qunit:all",
+    "coverage": "nyc --reporter=text --reporter=lcovonly npm run qunit:all"
   }
 }

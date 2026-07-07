@@ -21,7 +21,7 @@
  * @see {@link https://github.com/andrewgjohnson/agjVersionless GitHub Repository}
  * @see {@link https://agjVersionless.agjjQuery.org/ Online Documentation}
  * @author Andrew G. Johnson <andrew@andrewgjohnson.com>
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 const {JSDOM} = require('jsdom');
@@ -44,7 +44,9 @@ global.window = window;
 global.document = document;
 global.navigator = navigator;
 
-const jQuery = require('jquery');
+// JQUERY_PACKAGE selects which installed jQuery version to load (see the
+// aliased devDependencies in package.json); defaults to jQuery 4.
+const jQuery = require(process.env.JQUERY_PACKAGE || 'jquery');
 global.jQuery = jQuery;
 
 // The agjVersionless plugin and QUnit test suite

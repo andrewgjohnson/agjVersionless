@@ -5,7 +5,7 @@ plugins:
 remote_theme:         andrewgjohnson/open-source-documentation-jekyll-theme
 title:                agjVersionless
 name:                 agjVersionless
-description:          agjVersionless is a plugin for the jQuery JavaScript library to handle differences between jQuery versions.
+description:          agjVersionless is a plugin for the jQuery JavaScript library to handle functionality regardless of jQuery version. Works with jQuery 1, 2, 3 and 4.
 author:               Andrew G. Johnson
 author_email:         andrew@andrewgjohnson.com
 email:                andrew@andrewgjohnson.com

@@ -27,16 +27,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Run tests
-        run: npm run qunit
+      - name: Run tests against jQuery 1, 2, 3 and 4
+        run: npm run qunit:all
 
       - name: Regenerate compiled assets
         run: npm run build
 
       - name: Check compiled assets are up to date
         run: |
-          if [ -n "$(git status --porcelain distribution/jquery.agjVersionless.js distribution/jquery.agjVersionless.min.js)" ]; then
+          if [ -n "$(git status --porcelain distribution/)" ]; then
             echo "::error::Compiled assets are out of date. Run 'npm run build' locally and commit the updated files before merging."
-            git diff distribution/jquery.agjVersionless.js distribution/jquery.agjVersionless.min.js
+            git diff distribution/
             exit 1
           fi
